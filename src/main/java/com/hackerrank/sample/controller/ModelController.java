@@ -26,12 +26,6 @@ public class ModelController {
        return ResponseEntity.created(URI.create(modelService.createModel(model).toString())).build();
     }
 
-    @PostMapping(value = "/erase")
-    @ResponseStatus(HttpStatus.OK)
-    public void deleteAllModels() {
-        modelService.deleteAllModels();
-    }
-
     @DeleteMapping(value = "/{id}")
     @ResponseStatus(HttpStatus.OK)
     public void deleteModelById(@PathVariable Long id) {

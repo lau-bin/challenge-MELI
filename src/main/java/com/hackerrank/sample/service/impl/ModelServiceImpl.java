@@ -19,12 +19,6 @@ public class ModelServiceImpl implements ModelService {
 
     @Override
     @Transactional
-    public void deleteAllModels() {
-        modelRepository.deleteAllInBatch();
-    }
-
-    @Override
-    @Transactional
     public void deleteModelById(Long id) {
         modelRepository.deleteById(id);
     }
