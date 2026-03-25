@@ -1,7 +1,7 @@
 package com.hackerrank.sample.exception;
 
 public enum BusinessError {
-    SOME_ERROR("CODE", "MSG");
+    INVALID_IMAGE_FORMAT("INVALID_IMAGE_FORMAT", "Images only accept png or jpg format.");
 
     private final String code;
     private final String message;
