@@ -37,7 +37,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            Converter<Jwt, ? extends AbstractAuthenticationToken> jwtAuthenticationConverter
+            Converter<Jwt, ? extends AbstractAuthenticationToken> jwtAuthenticationConverter,
+            TraceIdFilter traceIdFilter
     ) throws Exception {
         http
                 .cors(Customizer.withDefaults())
@@ -66,9 +67,9 @@ public class SecurityConfig {
                         .requestMatchers("/public/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .anyRequest().hasRole("ADMIN")
+                        .anyRequest().hasRole(Constants.getADMIN_ROLE())
                 )
-                .addFilterBefore(new TraceIdFilter(), AnonymousAuthenticationFilter.class)
+                .addFilterBefore(traceIdFilter, AnonymousAuthenticationFilter.class)
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
                 );
