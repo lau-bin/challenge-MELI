@@ -1,23 +1,28 @@
 package com.hackerrank.sample.dto;
 
-import jakarta.persistence.Column;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
+import com.hackerrank.sample.model.ModelCondition;
 import org.jspecify.annotations.Nullable;
 
 import java.math.BigDecimal;
-import java.util.Currency;
+import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Map;
 
 public record ModelDto(
         @Nullable Long id,
         String name,
+        Long brandId,
         BigDecimal price,
-        Currency currency,
-        String imageUrlPath,
+        String currencyCode,
         String description,
         String shortDescription,
         Integer rating,
-        Map<String, AttributeValueDto> customAttributesByCode
+        Integer stockQuantity,
+        ModelImageDto primaryImage,
+        ModelImageDto thumbnail,
+        List<ModelImageDto> images,
+        OffsetDateTime releaseDate,
+        ModelCondition condition,
+        List<ModelAttributeDto> customAttributes
 ) {
 }

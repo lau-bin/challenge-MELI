@@ -4,12 +4,12 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 @NullMarked
-public record AttributeValueDto(
+public record ModelAttributeResponseDto(
         @Nullable Long id,
         String code,
         String name,
-        String value,
-        String unit,
-        Boolean comparable
+        @Nullable String unit,
+        Boolean comparable,
+        String value
 ) {
 }
