@@ -1,7 +1,7 @@
 package com.hackerrank.sample.dto.list;
 
-import com.hackerrank.sample.dto.AttributeValueDto;
-import com.hackerrank.sample.dto.query.ModelCondition;
+import com.hackerrank.sample.dto.ModelAttributeDto;
+import com.hackerrank.sample.model.ModelCondition;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -27,8 +27,7 @@ public record ListItemDto(
         @Nullable Integer rating,
         @Nullable OffsetDateTime releaseDate,
         @Nullable ModelCondition condition,
-        @Nullable OffsetDateTime shippingDate,
         @Nullable Integer stockQuantity,
-        Map<String, AttributeValueDto> customAttributesByCode
+        Map<String, ListItemAttributeDto> customAttributesByCode
 ) {
 }

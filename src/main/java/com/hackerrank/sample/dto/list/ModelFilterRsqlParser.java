@@ -1,7 +1,7 @@
 package com.hackerrank.sample.dto.list;
 
 import com.hackerrank.sample.dto.query.QueryableModelAttribute;
-import com.hackerrank.sample.dto.query.ModelCondition;
+import com.hackerrank.sample.model.ModelCondition;
 import com.hackerrank.sample.dto.query.filter.FilterNode;
 import com.hackerrank.sample.dto.query.filter.FilterNodeValue;
 import com.hackerrank.sample.dto.query.filter.FilterOperation;
@@ -16,6 +16,7 @@ import cz.jirutka.rsql.parser.ast.OrNode;
 import cz.jirutka.rsql.parser.ast.RSQLVisitor;
 import cz.jirutka.rsql.parser.ast.RSQLOperators;
 import org.jspecify.annotations.Nullable;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,6 +27,7 @@ import java.util.List;
 import java.util.Set;
 
 
+@Component
 public final class ModelFilterRsqlParser {
 
     private static final String ATTRIBUTE_PREFIX = "attr.";
