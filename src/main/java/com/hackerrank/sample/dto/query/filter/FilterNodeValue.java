@@ -1,6 +1,6 @@
 package com.hackerrank.sample.dto.query.filter;
 
-import com.hackerrank.sample.dto.query.ModelCondition;
+import com.hackerrank.sample.model.ModelCondition;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

@@ -29,11 +29,6 @@ public enum QueryableModelAttribute {
             EnumSet.of(FilterOperation.EQ, FilterOperation.NE),
             EnumSet.of(RankingOperation.PREFER_EQUALS)
     ),
-    SHIPPING_DAYS(
-            FilterNodeValue.NumericValue.class,
-            EnumSet.of(FilterOperation.GTE, FilterOperation.LTE, FilterOperation.GT, FilterOperation.LT),
-            EnumSet.of(RankingOperation.PREFER_HIGHER, RankingOperation.PREFER_LOWER)
-    ),
     BRAND(
             FilterNodeValue.StringValue.class,
             EnumSet.of(FilterOperation.IN, FilterOperation.NOT_IN, FilterOperation.EQ, FilterOperation.NE),

@@ -1,12 +1,20 @@
 package com.hackerrank.sample.dto.query;
 
+import lombok.Getter;
+
+@Getter
 public enum ModelStandardAttribute {
-    PRICE,
-    RATING,
-    RELEASE_DATE,
-    CONDITION,
-    SHORT_DESCRIPTION,
-    LONG_DESCRIPTION,
-    SHIPPING_TIME,
-    BRAND
+    PRICE(true),
+    RATING(true),
+    RELEASE_DATE(true),
+    CONDITION(true),
+    SHORT_DESCRIPTION(false),
+    LONG_DESCRIPTION(false),
+    BRAND(false),
+    ;
+
+    private final boolean comparable;
+    ModelStandardAttribute(boolean comparable){
+        this.comparable = comparable;
+    }
 }

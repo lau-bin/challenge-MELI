@@ -1,117 +1,180 @@
 package com.hackerrank.sample.dto.query.rank;
 
 import com.hackerrank.sample.dto.query.QueryableModelAttribute;
-import com.hackerrank.sample.dto.query.ModelCondition;
+import com.hackerrank.sample.model.ModelCondition;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+import java.util.Objects;
 
 @NullMarked
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RankingCriteriaMapper {
 
-    private RankingCriteriaMapper() {
-    }
-
     public static InternalRankingCriteria toInternal(RankingCriteria dto) {
-        validateTarget(dto);
+        validateRequiredFields(dto);
+
+        String normalizedPath = normalizeBlank(dto.path());
+        String normalizedValue = normalizeBlank(dto.value());
+
+        validateTarget(dto.targetType(), dto.attribute(), normalizedPath);
+        validateValuePresence(dto.op(), normalizedValue);
 
         return switch (dto.targetType()) {
-            case ATTRIBUTE -> mapAttribute(dto);
-            case CUSTOM -> mapCustom(dto);
+            case ATTRIBUTE -> mapAttribute(dto.attribute(), dto.op(), dto.weight(), normalizedValue);
+            case CUSTOM -> mapCustom(normalizedPath, dto.op(), dto.weight(), normalizedValue);
         };
     }
 
-    private static void validateTarget(RankingCriteria dto) {
-        switch (dto.targetType()) {
+    private static void validateRequiredFields(RankingCriteria dto) {
+        if (dto.targetType() == null) {
+            throw new IllegalArgumentException("targetType is required");
+        }
+        if (dto.op() == null) {
+            throw new IllegalArgumentException("op is required");
+        }
+        if (dto.weight() == null) {
+            throw new IllegalArgumentException("weight is required");
+        }
+    }
+
+    private static void validateTarget(
+            RankingTargetType targetType,
+            @Nullable QueryableModelAttribute attribute,
+            @Nullable String path
+    ) {
+        switch (targetType) {
             case ATTRIBUTE -> {
-                if (dto.attribute() == null) {
+                if (attribute == null) {
                     throw new IllegalArgumentException("attribute is required for ATTRIBUTE targetType");
                 }
-                if (dto.path() != null && !dto.path().isBlank()) {
+                if (path != null) {
                     throw new IllegalArgumentException("path must be null or blank for ATTRIBUTE targetType");
                 }
             }
             case CUSTOM -> {
-                if (dto.path() == null || dto.path().isBlank()) {
+                if (path == null) {
                     throw new IllegalArgumentException("path is required for CUSTOM targetType");
                 }
-                if (dto.attribute() != null) {
+                if (attribute != null) {
                     throw new IllegalArgumentException("attribute must be null for CUSTOM targetType");
                 }
             }
         }
     }
 
-    private static InternalRankingCriteria mapAttribute(RankingCriteria dto) {
-        var attribute = dto.attribute();
-        var op = dto.op();
-        if (attribute == null) {
-            throw new IllegalArgumentException("Attribute cannot be null with targetType: %s ".formatted(RankingTargetType.ATTRIBUTE.name()));
+    private static void validateValuePresence(RankingOperation op, @Nullable String value) {
+        switch (op) {
+            case PREFER_HIGHER, PREFER_LOWER -> {
+                if (value != null) {
+                    throw new IllegalArgumentException("value must be null or blank for operation " + op);
+                }
+            }
+            case PREFER_EQUALS -> {
+                if (value == null) {
+                    throw new IllegalArgumentException("value is required for operation " + op);
+                }
+            }
         }
-        if (!attribute.supportsOperation(op)) {
-            throw new IllegalArgumentException("Attribute %s does not support operation %s".formatted(attribute, op));
+    }
+
+    private static InternalRankingCriteria mapAttribute(
+            @Nullable QueryableModelAttribute attribute,
+            RankingOperation op,
+            Integer weight,
+            @Nullable String value
+    ) {
+        if (attribute == null) {
+            throw new IllegalArgumentException(
+                    "attribute is required for targetType " + RankingTargetType.ATTRIBUTE
+            );
         }
 
-        validateValuePresence(dto);
+        if (!attribute.supportsOperation(op)) {
+            throw new IllegalArgumentException(
+                    "Attribute %s does not support operation %s".formatted(attribute, op)
+            );
+        }
 
         return switch (op) {
             case PREFER_HIGHER, PREFER_LOWER ->
-                    new InternalRankingCriteria.OrderedAttributeRankingCriteria(attribute, op, dto.weight());
-            case PREFER_EQUALS -> mapAttributeEquals(dto, attribute);
+                    new InternalRankingCriteria.OrderedAttributeRankingCriteria(attribute, op, weight);
+            case PREFER_EQUALS ->
+                    mapAttributeEquals(attribute, weight, value);
         };
     }
 
     private static InternalRankingCriteria mapAttributeEquals(
-            RankingCriteria dto,
-            QueryableModelAttribute attribute
+            QueryableModelAttribute attribute,
+            Integer weight,
+            @Nullable String value
     ) {
+        if (value == null) {
+            throw new IllegalArgumentException(
+                    "value is required for operation " + RankingOperation.PREFER_EQUALS
+            );
+        }
+
         return switch (attribute) {
-            case BRAND -> new InternalRankingCriteria.OrderedAttributeRankingCriteria(
+            case BRAND -> new InternalRankingCriteria.StringEqualsAttributeRankingCriteria(
                     attribute,
-                    dto.op(),
-                    dto.weight()
+                    value,
+                    weight
             );
             case CONDITION -> {
-                ModelCondition condition;
+                final ModelCondition condition;
                 try {
-                    condition = ModelCondition.valueOf(dto.value());
+                    condition = ModelCondition.valueOf(value);
                 } catch (IllegalArgumentException ex) {
-                    throw new IllegalArgumentException("Invalid CONDITION value: " + dto.value(), ex);
+                    throw new IllegalArgumentException("Invalid CONDITION value: " + value, ex);
                 }
 
                 yield new InternalRankingCriteria.ConditionEqualsAttributeRankingCriteria(
                         attribute,
                         condition,
-                        dto.weight()
+                        weight
                 );
             }
-            case SHIPPING_DAYS, PRICE, RATING, RELEASE_DATE ->
-                    throw new IllegalArgumentException("Attribute %s does not support PREFER_EQUALS".formatted(attribute)
+            case PRICE, RATING, RELEASE_DATE ->
+                    throw new IllegalArgumentException(
+                            "Attribute %s does not support %s".formatted(attribute, RankingOperation.PREFER_EQUALS)
                     );
         };
     }
 
-    private static InternalRankingCriteria mapCustom(RankingCriteria dto) {
-        validateValuePresence(dto);
+    private static InternalRankingCriteria mapCustom(
+            @Nullable String path,
+            RankingOperation op,
+            Integer weight,
+            @Nullable String value
+    ) {
+        if (path == null) {
+            throw new IllegalArgumentException(
+                    "path is required for targetType " + RankingTargetType.CUSTOM
+            );
+        }
 
-        return switch (dto.op()) {
+        return switch (op) {
             case PREFER_HIGHER, PREFER_LOWER ->
-                    new InternalRankingCriteria.OrderedCustomRankingCriteria(dto.path(), dto.op(), dto.weight());
-            case PREFER_EQUALS ->
-                    new InternalRankingCriteria.StringEqualsCustomRankingCriteria(dto.path(), dto.value(), dto.weight());
+                    new InternalRankingCriteria.OrderedCustomRankingCriteria(path, op, weight);
+            case PREFER_EQUALS -> {
+                if (value == null){
+                    throw new IllegalArgumentException(
+                            "value is required for PREFER_EQUALS operation"
+                    );
+                }
+                yield new InternalRankingCriteria.StringEqualsCustomRankingCriteria(path, value, weight);
+            }
         };
     }
 
-    private static void validateValuePresence(RankingCriteria dto) {
-        switch (dto.op()) {
-            case PREFER_HIGHER, PREFER_LOWER -> {
-                if (dto.value() != null && !dto.value().isBlank()) {
-                    throw new IllegalArgumentException("value must be null or blank for operation " + dto.op());
-                }
-            }
-            case PREFER_EQUALS -> {
-                if (dto.value() == null || dto.value().isBlank()) {
-                    throw new IllegalArgumentException("value is required for operation " + dto.op());
-                }
-            }
+    private static @Nullable String normalizeBlank(@Nullable String value) {
+        if (value == null) {
+            return null;
         }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }

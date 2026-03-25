@@ -1,11 +1,14 @@
 package com.hackerrank.sample.dto.query.rank;
 
 import com.hackerrank.sample.dto.query.QueryableModelAttribute;
-import com.hackerrank.sample.dto.query.ModelCondition;
+import com.hackerrank.sample.model.ModelCondition;
+import org.jspecify.annotations.NullMarked;
 
+@NullMarked
 public sealed interface InternalRankingCriteria
         permits InternalRankingCriteria.OrderedAttributeRankingCriteria,
         InternalRankingCriteria.ConditionEqualsAttributeRankingCriteria,
+        InternalRankingCriteria.StringEqualsAttributeRankingCriteria,
         InternalRankingCriteria.StringEqualsCustomRankingCriteria,
         InternalRankingCriteria.OrderedCustomRankingCriteria {
 
@@ -19,6 +22,13 @@ public sealed interface InternalRankingCriteria
     record ConditionEqualsAttributeRankingCriteria(
             QueryableModelAttribute attribute,
             ModelCondition value,
+            int weight
+    ) implements InternalRankingCriteria {
+    }
+
+    record StringEqualsAttributeRankingCriteria(
+            QueryableModelAttribute attribute,
+            String value,
             int weight
     ) implements InternalRankingCriteria {
     }
