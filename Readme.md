@@ -5,6 +5,49 @@ comparison feature.
 Follow established backend best practices, providing clear and efficient endpoints
 to retrieve the required data for product comparisons.
 
+## Overview
+This API provides a system to manage and compare product models, enabling advanced querying, filtering, and ranking of items based on both standard attributes and custom specifications.
+
+It is designed to support use cases such as product discovery, side-by-side comparisons, and decision-making workflows where multiple criteria (e.g., price, performance, features) must be evaluated together.
+
+The API exposes:
+
+- **Model management endpoints** for creating and deleting product models.
+- **Public read endpoints** for retrieving models with pagination.
+- **Comparison endpoints** that:
+   - Return ranked lists of models based on weighted criteria.
+   - Generate comparison matrices across multiple models.
+   - Support both standard attributes (e.g., price, rating, brand) and dynamic custom specifications (e.g., VRAM, TDP, clock speed).
+
+Key capabilities include:
+
+- **Weighted ranking system** supporting:
+   - Prefer higher
+   - Prefer lower
+   - Prefer equals
+- **Flexible filtering** with logical expressions (AND/OR grouping).
+- **Dynamic attributes model** allowing extensible product specifications without schema changes.
+- **Matrix-style comparisons** with best/worst indicators per attribute.
+- **Pagination support** for scalable result sets.
+
+This API is intended as a proof of concept (POC) demonstrating how to build a flexible, extensible product comparison engine that can be adapted to different domains.
+
+## Compilation
+Run:
+```bash 
+maven clean install
+```
+
+## Test
+Run
+```bash 
+maven clean test
+```
+
+## Coverage
+Coverage statistics can be found in */target/site/jacoco/index.html*
+after a successful test is done
+
 ## Use Cases
 1. As a client, I want to retrieve a paginated list of models.
 2. As a client, I want to filter the list of models using predefined attributes and custom specs.
@@ -134,10 +177,4 @@ to retrieve the required data for product comparisons.
     1. Rejects empty model lists
     2. Rejects invalid or non-existent model identifiers
     3. Rejects unsupported attribute or specification selections
-
-## Compilation
-Run:
-```bash 
-maven clean install
-```
 
