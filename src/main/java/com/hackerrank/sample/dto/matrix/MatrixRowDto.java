@@ -1,6 +1,5 @@
 package com.hackerrank.sample.dto.matrix;
 
-import com.hackerrank.sample.dto.AttributeValueDto;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -10,8 +9,9 @@ import java.util.List;
 public record MatrixRowDto(
         String attributeCode,
         MatrixRowType type,
-        List<AttributeValueDto> cells,
+        List<MatrixCellDto> cells,
         @Nullable Integer bestColumnIndex,
-        @Nullable Integer worstColumnIndex
+        @Nullable Integer worstColumnIndex,
+        Boolean comparable
 ) {
 }

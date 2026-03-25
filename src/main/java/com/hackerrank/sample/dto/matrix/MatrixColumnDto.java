@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 public record MatrixColumnDto(
         Long itemId,
         String itemName,
-        @Nullable String imageUrl,
+        @Nullable String thumbnailUrl,
         @Nullable Double score
 ) {
 }
