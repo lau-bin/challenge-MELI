@@ -5,7 +5,6 @@ import com.hackerrank.sample.dto.matrix.ModelMatrixComparisonDto;
 import com.hackerrank.sample.dto.query.ModelComparisonMatrixQuery;
 import com.hackerrank.sample.dto.query.ModelComparisonSearchQuery;
 
-public interface ModelComparisonService {
+public interface GetComparisonMatrixQueryHandler {
     ModelMatrixComparisonDto getComparisonMatrix(ModelComparisonMatrixQuery dto);
-    ModelListComparisonDto getComparisonList(ModelComparisonSearchQuery dto);
 }
