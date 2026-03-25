@@ -3,8 +3,10 @@ package com.hackerrank.sample.controller;
 import com.hackerrank.sample.exception.BadRequestException;
 import com.hackerrank.sample.exception.BusinessException;
 import com.hackerrank.sample.exception.ResourceNotFoundException;
+import com.hackerrank.sample.exception.UnprocessableEntityException;
+import com.hackerrank.sample.infra.RequestContextInfo;
 import jakarta.servlet.http.HttpServletRequest;
-import org.slf4j.MDC;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -13,7 +15,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import java.time.OffsetDateTime;
 
 @ControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandlerAdvice {
+
+    private final RequestContextInfo requestContextInfo;
 
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ErrorResponse> handleBadRequest(
@@ -47,9 +52,22 @@ public class GlobalExceptionHandlerAdvice {
             HttpServletRequest request
     ) {
         return buildResponse(
-                HttpStatus.UNPROCESSABLE_ENTITY,
+                HttpStatus.CONFLICT,
                 ex.getErrorCode(),
                 ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(UnprocessableEntityException.class)
+    public ResponseEntity<ErrorResponse> handleUnprocesableEntityException(
+            UnprocessableEntityException ex,
+            HttpServletRequest request
+    ) {
+        return buildResponse(
+                HttpStatus.UNPROCESSABLE_ENTITY,
+                "INVALID_REFERENCE",
+                "One or more referenced resources do not exist",
                 request
         );
     }
@@ -65,7 +83,7 @@ public class GlobalExceptionHandlerAdvice {
                 errorCode,
                 message,
                 request.getRequestURI(),
-                MDC.get("traceId"),
+                requestContextInfo.getRequestCorrelationId(),
                 OffsetDateTime.now()
         );
 
